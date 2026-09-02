@@ -10,7 +10,7 @@ export default function Hero() {
           <span className="eyebrow__bar" /> {TEAM.university.toUpperCase()} &middot; {TEAM.season}
         </span>
         <h1 className="hero__title">
-          CAR #{TEAM.car} <span className="hero__title-sub">{TEAM.competition} COST REPORT</span>
+          {TEAM.car} <span className="hero__title-sub">{TEAM.name.toUpperCase()} &middot; {TEAM.competition} COST REPORT</span>
         </h1>
         <p className="hero__blurb">
           Comprehensive Bill of Materials (BOM) & manufacturing cost analysis for {TEAM.name}'s

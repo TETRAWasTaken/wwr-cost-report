@@ -62,7 +62,7 @@ export default function App() {
             : activeIndex === 0
             ? TEAM.car
             : isInteractiveScene
-            ? 'CV19 3D MODEL'
+            ? `${TEAM.car} 3D MODEL`
             : 'FULL BUILD'
         }
         sublabel={

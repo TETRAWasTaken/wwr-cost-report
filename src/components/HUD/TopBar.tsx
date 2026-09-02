@@ -12,8 +12,8 @@ export default function TopBar() {
           <path d="M13.5 30 L20 17 L26.5 30" fill="none" stroke="var(--blue)" strokeWidth="3" />
         </svg>
         <div className="topbar__text">
-          <span className="topbar__team">{TEAM.university}</span>
-          <span className="topbar__car">{TEAM.name} &middot; CAR #{TEAM.car} &middot; {TEAM.competition} {TEAM.year}</span>
+          <span className="topbar__team">{TEAM.name}</span>
+          <span className="topbar__car">{TEAM.university} &middot; {TEAM.car} &middot; {TEAM.competition} {TEAM.year}</span>
         </div>
       </div>
       <div className="topbar__total" ref={ref}>

@@ -45,7 +45,7 @@ export const TEAM = {
   name: 'Wrench Wielders Racing',
   short: 'WWR',
   university: 'Symbiosis Institute of Technology',
-  car: 'CV19',
+  car: 'ICV19',
   competition: 'SUPRA',
   event: 'SUPRA 2026 Cost & Manufacturing Report',
   season: '2026 Season',

@@ -139,7 +139,7 @@ export default function Summary() {
 
         <div className="summary-total">
           <div className="summary-total__meta">
-            <span className="summary-total__sub">{TEAM.university} &middot; CAR #{TEAM.car}</span>
+            <span className="summary-total__sub">{TEAM.name} &middot; {TEAM.university} &middot; {TEAM.car}</span>
             <span className="summary-total__label">Total Vehicle Cost</span>
           </div>
           <span className="summary-total__value">{formatINR(value)}</span>
