@@ -39,7 +39,6 @@ function GLBCar({ activeId, isInteractive }: { activeId: string | null; isIntera
     }
 
     const onPointerDown = (e: PointerEvent) => {
-      // Ignore if clicking buttons, links, or nav elements
       const el = e.target as HTMLElement | null
       if (
         el &&
@@ -65,9 +64,7 @@ function GLBCar({ activeId, isInteractive }: { activeId: string | null; isIntera
       prevPointer.current = { x: e.clientX, y: e.clientY }
       lastActiveTime.current = Date.now()
 
-      // Horizontal drag spins the car 360 degrees
       targetRot.current.y += dx * 0.007
-      // Vertical drag tilts pitch slightly (-0.35 to +0.4 rad)
       targetRot.current.x = Math.max(-0.35, Math.min(0.4, targetRot.current.x + dy * 0.004))
     }
 
@@ -106,13 +103,13 @@ function GLBCar({ activeId, isInteractive }: { activeId: string | null; isIntera
         mesh.castShadow = true
         mesh.receiveShadow = true
 
-        // Clone material if needed so each mesh can independently adjust emissive/opacity
         const origMat = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) as THREE.MeshStandardMaterial
         if (origMat) {
           const mat = origMat.clone()
-          mat.vertexColors = true
-          mat.roughness = 0.45
-          mat.metalness = 0.55
+          // Only enable vertexColors if the mesh geometry actually contains a color attribute
+          mat.vertexColors = !!mesh.geometry.attributes.color
+          mat.roughness = 0.35
+          mat.metalness = 0.4
           mat.envMapIntensity = 1.2
           mesh.material = mat
 
@@ -125,33 +122,31 @@ function GLBCar({ activeId, isInteractive }: { activeId: string | null; isIntera
 
           const name = mesh.name || ''
 
-          // Check if this is an outer bodywork panel (in CAD coordinates)
+          // Check if this is an outer bodywork panel (in meters)
           const isOuterBody = (
-            (size.y > 450 && size.x > 600) ||
+            (size.y > 0.45 && size.x > 0.60) ||
             name === 'Body1_103' ||
             name === 'Body1_101' ||
             name === 'Body1_11' ||
             name.includes('Body1_11') ||
-            (size.x > 1500 && size.z < 150)
+            (size.x > 1.5 && size.z < 0.15)
           )
 
-          // Classify into one of the 9 categories in Three.js world space:
-          // Transform CAD center (x, y, z) into world coordinates:
-          // Rotation [-PI/2, 0, PI/2] and scale 0.001
-          // CAD x -> World z (approx), CAD y -> World -x, CAD z -> World y
-          const wx = -center.y * 0.001 + 0.01
-          const wy = center.z * 0.001 + 0.392
-          const wz = -center.x * 0.001 + 1.208
+          // World coordinates after rotation [-Math.PI/2, 0, Math.PI/2] and offset [0.01, 0.392, 1.208]:
+          // Front is at +Z (~ +1.47m), Rear Wing is at -Z (~ -1.47m)
+          const wx = -center.y + 0.01
+          const wy = center.z + 0.392
+          const wz = -center.x + 1.208
 
-          const sx = size.y * 0.001
-          const sz = size.x * 0.001
+          const sx = size.y
+          const sz = size.x
 
           let cat = 'chassis'
 
           // 1. Wheels & Brakes
           const isCorner = Math.abs(wx) > 0.42 && wy < 0.48
-          const isFrontZ = Math.abs(wz - 0.40) < 0.25
-          const isRearZ = Math.abs(wz - (-1.11)) < 0.25
+          const isFrontZ = Math.abs(wz - 0.40) < 0.28
+          const isRearZ = Math.abs(wz - (-1.11)) < 0.28
 
           if (isCorner && (isFrontZ || isRearZ)) {
             if (Math.abs(wx) < 0.52) {
@@ -161,59 +156,40 @@ function GLBCar({ activeId, isInteractive }: { activeId: string | null; isIntera
             }
           }
           // 2. Suspension wishbones / links
-          else if ((Math.abs(wz - 0.40) < 0.35 || Math.abs(wz - (-1.0)) < 0.35) && Math.abs(wx) >= 0.18 && Math.abs(wx) <= 0.58 && wy > 0.10 && wy < 0.55 && (sz > 0.15 || sx > 0.15)) {
+          else if (
+            (Math.abs(wz - 0.40) < 0.35 || Math.abs(wz - (-1.0)) < 0.35) &&
+            Math.abs(wx) >= 0.18 &&
+            Math.abs(wx) <= 0.58 &&
+            wy > 0.10 &&
+            wy < 0.55 &&
+            (sz > 0.15 || sx > 0.15)
+          ) {
             cat = 'suspension'
           }
-          // 3. Drivetrain: strictly power transmission (Differential, big sprocket, drive chain, half shafts, CV joints, diff mounts, scatter shield)
+          // 3. Drivetrain: strictly power transmission
           else if (
             !isOuterBody &&
             wy < 0.52 &&
-            (
-              name === 'Body1_37' || // Big Sprocket
-              name === 'Body1_47' || // Differential
-              name === 'Body2_23' || // Differential Bearing
-              name === 'Body141_1' || // Drive Chain
-              name === 'Body16_1' || // Half Shafts
-              name === 'Body74_1' || // Scatter Shield
-              name === 'Body14_3' || name === 'Body15_3' || name === 'Body23_1' || name === 'Body24_1' || // Diff Mounts
-              name === 'Body1_57' || name === 'Body1_61' || name === 'Body1_113' || name === 'Body1_117' || // CV Joints
-              (wz <= -0.98 && wz >= -1.28 && Math.abs(wx) < 0.50)
-            )
+            (wz <= -0.98 && wz >= -1.28 && Math.abs(wx) < 0.50)
           ) {
             cat = 'drivetrain'
           }
-          // 4. Misc: Driver cockpit seat, head restraint, firewall, main roll hoop
-          else if (
-            name === 'Body2_27' || // Driver seat
-            name === 'Body69_1' || // Main roll hoop
-            name === 'Body68_1' || // Roll hoop brace
-            name === 'Body130_1' || // Roll hoop gusset
-            (wz >= -0.60 && wz <= 0.10 && Math.abs(wx) < 0.35 && wy >= 0.38 && size.y > 200)
-          ) {
-            cat = 'misc'
-          }
-          // 5. Engine & Tractive: Engine block, crankcase, cylinder head, exhaust headers, muffler, intake runner, airbox, radiators
+          // 4. Engine & Tractive
           else if (
             !isOuterBody &&
-            (
-              name === 'Body5_1' || // Main Engine Block
-              name === 'Body1_1' || // Lower Engine / Crankcase
-              name === 'Body1_25' || name === 'Body4_5' || // Engine Mounts
-              name === 'Body7_7' || name === 'Body105_1' || // Airbox & Intake
-              (wz > -0.98 && wz <= -0.28 && Math.abs(wx) < 0.42 && wy < 0.72)
-            )
+            (wz > -0.98 && wz <= -0.28 && Math.abs(wx) < 0.42 && wy < 0.72)
           ) {
             cat = 'engine'
           }
-          // 6. Steering: cockpit column & steering wheel
+          // 5. Steering: cockpit column & steering wheel
           else if (wz >= 0.30 && wz <= 0.65 && Math.abs(wx) < 0.25 && wy >= 0.38 && wy <= 0.65) {
             cat = 'steering'
           }
-          // 7. Electronics: dashboard & wiring
-          else if (wz >= 0.20 && wz <= 0.45 && Math.abs(wx) < 0.30 && wy >= 0.45) {
-            cat = 'electronics'
+          // 6. Aerodynamics: front and rear wings
+          else if (wz > 1.05 || (wz < -1.05 && wy > 0.50)) {
+            cat = 'aero'
           }
-          // 8. Default: chassis & aero body
+          // 7. Default
           else {
             cat = 'chassis'
           }
@@ -222,7 +198,7 @@ function GLBCar({ activeId, isInteractive }: { activeId: string | null; isIntera
             mesh,
             material: mat,
             category: cat,
-            isOuterBody
+            isOuterBody,
           })
         }
       }
@@ -234,7 +210,6 @@ function GLBCar({ activeId, isInteractive }: { activeId: string | null; isIntera
   useFrame((_, delta) => {
     // Smooth damping for turntable rotation
     if (isInteractive && !isDragging.current && Date.now() - lastActiveTime.current > 2500) {
-      // Gentle auto-rotation after 2.5s of idle
       targetRot.current.y += delta * 0.14
     }
 
@@ -249,7 +224,6 @@ function GLBCar({ activeId, isInteractive }: { activeId: string | null; isIntera
     const items = itemsRef.current
     if (!items.length) return
 
-    // When viewing internal subsystems, make outer bodywork translucent
     const isInternalView = (
       activeId === 'engine' ||
       activeId === 'drivetrain' ||
@@ -259,10 +233,7 @@ function GLBCar({ activeId, isInteractive }: { activeId: string | null; isIntera
       activeId === 'brakes'
     )
 
-    // For engine & drivetrain, fade bodywork to near invisible (0.08) so the engine block and diff are 100% visible
     const targetBodyOpacity = activeId === 'engine' || activeId === 'drivetrain' ? 0.08 : isInternalView ? 0.22 : 1.0
-
-    // Blue accent categories: chassis, engine
     const isBlueAccent = activeId === 'chassis' || activeId === 'engine'
     const targetAccentColor = isBlueAccent ? accentBlue.current : accentRed.current
 
@@ -289,11 +260,11 @@ function GLBCar({ activeId, isInteractive }: { activeId: string | null; isIntera
   })
 
   return (
-    <group ref={turntableRef} position={[0, 0.38, -0.1]}>
+    <group ref={turntableRef} position={[0, 0, 0]}>
       <group
-        position={[0.01, 0.012, 1.308]}
+        position={[0.01, 0.392, 1.208]}
         rotation={[-Math.PI / 2, 0, Math.PI / 2]}
-        scale={[0.001, 0.001, 0.001]}
+        scale={[1, 1, 1]}
       >
         <primitive object={scene} dispose={null} />
       </group>
@@ -317,9 +288,10 @@ class GLBBoundary extends Component<{ children: ReactNode; fallback: ReactNode }
 }
 
 /**
- * Renders the real car GLB model (website design.glb),
- * scaled to meters, aligned to ground with vertex colors,
- * PBR lighting, and dynamic subsystem highlighting with X-ray transparency.
+ * Renders the real car GLB model (car.glb),
+ * scaled to real meters, aligned to ground with PBR lighting,
+ * front facing forward toward +Z, rear at -Z,
+ * and dynamic subsystem highlighting with X-ray transparency.
  */
 export default function CarModel({ activeId, isInteractive }: Props) {
   return (

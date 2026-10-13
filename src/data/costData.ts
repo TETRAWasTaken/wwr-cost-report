@@ -44,12 +44,20 @@ export interface Category {
 export const TEAM = {
   name: 'Wrench Wielders Racing',
   short: 'WWR',
-  university: 'Symbiosis Institute of Technology',
-  car: 'ICV19',
+  chapter: 'WWR Student Chapter',
+  university: 'Symbiosis Institute of Technology, Pune',
+  location: 'Pune, Maharashtra',
+  car: 'Eleanor 3.0',
+  engine: 'KTM RC 390',
+  founded: '2013',
   competition: 'SUPRA',
-  event: 'SUPRA 2026 Cost & Manufacturing Report',
+  event: 'SUPRA SAEINDIA Cost & Manufacturing Report',
   season: '2026 Season',
   year: '2026',
+  description:
+    'Formula Student racing team of Symbiosis Institute of Technology, Pune, Maharashtra. Designing, manufacturing, and fabricating competitive open-wheel single-seater race cars with custom-built parts.',
+  about:
+    'Wrench Wielders Racing is the formula student team of Symbiosis Institute of Technology, Pune, Maharashtra. We are a team of budding engineering students from various streams. All of our cars are designed and developed right from the initial concept stage through to planning and construction, resulting in a fully functional and, most importantly, competitive race car.',
 }
 
 export const categories: Category[] = [

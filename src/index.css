@@ -135,6 +135,13 @@ button {
   height: 34px;
   flex-shrink: 0;
 }
+.topbar__logo-img {
+  height: 28px;
+  width: auto;
+  max-width: 180px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 10px rgba(224, 16, 43, 0.45));
+}
 .topbar__text {
   display: flex;
   flex-direction: column;
