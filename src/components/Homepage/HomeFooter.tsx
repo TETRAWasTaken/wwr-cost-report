@@ -39,11 +39,16 @@ export default function HomeFooter({ onNavigateToCostReport }: Props) {
               <li>
                 <a href="#specs">Telemetry & Specs</a>
               </li>
+              {/* Temporarily disabled with About WWR & Sponsors sections
               <li>
                 <a href="#team">Team & Drivers</a>
               </li>
               <li>
                 <a href="#sponsors">Partners & Sponsors</a>
+              </li>
+              */}
+              <li>
+                <a href="#feedback">Feedback & Suggestions</a>
               </li>
             </ul>
           </div>

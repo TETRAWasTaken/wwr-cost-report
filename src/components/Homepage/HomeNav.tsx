@@ -39,11 +39,16 @@ export default function HomeNav({ onNavigateToCostReport, onTriggerReboot }: Pro
           <button className="homenav-link" onClick={() => handleNavClick('specs')}>
             SPECS & TELEMETRY
           </button>
+          {/* Temporarily disabled with About WWR & Sponsors sections
           <button className="homenav-link" onClick={() => handleNavClick('team')}>
             THE TEAM
           </button>
           <button className="homenav-link" onClick={() => handleNavClick('sponsors')}>
             PARTNERS
+          </button>
+          */}
+          <button className="homenav-link" onClick={() => handleNavClick('feedback')}>
+            FEEDBACK
           </button>
         </nav>
 
@@ -92,11 +97,16 @@ export default function HomeNav({ onNavigateToCostReport, onTriggerReboot }: Pro
           <button className="mobile-menu-link" onClick={() => handleNavClick('specs')}>
             SPECIFICATIONS & TELEMETRY
           </button>
+          {/* Temporarily disabled with About WWR & Sponsors sections
           <button className="mobile-menu-link" onClick={() => handleNavClick('team')}>
             THE TEAM
           </button>
           <button className="mobile-menu-link" onClick={() => handleNavClick('sponsors')}>
             SPONSORS & PARTNERS
+          </button>
+          */}
+          <button className="mobile-menu-link" onClick={() => handleNavClick('feedback')}>
+            FEEDBACK & SUGGESTIONS
           </button>
           <button
             className="mobile-menu-cost-btn"
